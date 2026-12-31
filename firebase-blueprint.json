@@ -1,0 +1,602 @@
+{
+  "entities": {
+    "UpcomingEvent": {
+      "title": "UpcomingEvent",
+      "description": "Public upcoming club event synced in real time across all clients with live countdown timer data.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "tamilTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "avenue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "enum": [
+            "Community Service",
+            "Club Service",
+            "Professional Service",
+            "Professional Development",
+            "International Service",
+            "DPP",
+            "Public Relations",
+            "Editorial"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "time": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "targetEpochMs": {
+          "type": "number",
+          "description": "Deterministic UTC epoch timestamp for cross-device countdown timer synchronization."
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "theme": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "resourcePerson": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "isUpcoming": {
+          "type": "boolean"
+        },
+        "isFlagship": {
+          "type": "boolean"
+        },
+        "shortDescription": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "fullDescription": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "posterUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "registrationFee": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 10 short string tags."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "avenue",
+        "date",
+        "time",
+        "venue",
+        "isUpcoming",
+        "isFlagship",
+        "shortDescription",
+        "fullDescription",
+        "posterUrl",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "ClubMeta": {
+      "title": "ClubMeta",
+      "description": "Lightweight synchronization metadata document watched by all clients to coordinate database refreshes.",
+      "type": "object",
+      "properties": {
+        "lastSyncedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastTimerUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastContentUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "boardCount": {
+          "type": "number"
+        },
+        "eventCount": {
+          "type": "number"
+        },
+        "scrapbookCount": {
+          "type": "number"
+        },
+        "clubLogoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "required": ["updatedAt", "updatedBy"]
+    },
+    "ClubEvent": {
+      "title": "ClubEvent",
+      "description": "Synced portfolio event record mirrored from the official club sheet.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "avenue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "venue": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "isUpcoming": {
+          "type": "boolean"
+        },
+        "isFlagship": {
+          "type": "boolean"
+        },
+        "shortDescription": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "fullDescription": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "impactStats": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "attendeeCount": {
+          "type": "number"
+        },
+        "tags": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "avenue",
+        "date",
+        "time",
+        "venue",
+        "isUpcoming",
+        "shortDescription",
+        "fullDescription",
+        "posterUrl",
+        "updatedAt"
+      ]
+    },
+    "ClubMember": {
+      "title": "ClubMember",
+      "description": "Public board member directory record synced from the official club sheet (excludes private contact PII).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "highlightLevel": {
+          "type": "string",
+          "enum": ["president", "office-bearer", "director", "chair"]
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "fallbackPhotoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "driveId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "linkedin": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "role", "sortOrder", "updatedAt"]
+    },
+    "ClubScrapbook": {
+      "title": "ClubScrapbook",
+      "description": "Official annual club scrapbook record synced from the official club sheet.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "year": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "theme": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "president": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "secretary": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "driveUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "driveId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "embedUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "totalProjects": {
+          "type": "number"
+        },
+        "bloodUnitsCollected": {
+          "type": "number"
+        },
+        "citationsCount": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "year", "title", "description", "coverImage", "updatedAt"]
+    },
+    "JoinApplication": {
+      "title": "JoinApplication",
+      "description": "Private student membership application containing PII. Write-only for applicants, read/manage strictly for verified admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "year": {
+          "type": "string",
+          "enum": ["1st Year", "2nd Year", "3rd Year", "4th Year", "Postgraduate (PG)"]
+        },
+        "personalEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "contactNo": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{10,20}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "reviewed", "contacted"]
+        },
+        "timestamp": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "syncedToGoogleSheet": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "department",
+        "year",
+        "personalEmail",
+        "contactNo",
+        "status",
+        "timestamp",
+        "createdAt"
+      ]
+    },
+    "AdminCoordinator": {
+      "title": "AdminCoordinator",
+      "description": "Authorized Rotaract coordinator allowed to update upcoming event timers, sync club data, and review membership applications.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["coordinator", "admin"]
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "addedBy", "addedAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable site copy, photo URLs, FAQs, and hidden/deleted IDs synced across all clients.",
+      "type": "object",
+      "properties": {
+        "docId": {
+          "type": "string",
+          "enum": ["clubInfo", "hero", "about", "help", "footer", "hidden"]
+        },
+        "payloadJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["docId", "payloadJson", "updatedAt", "updatedBy"]
+    },
+    "SiteAvenue": {
+      "title": "SiteAvenue",
+      "description": "Editable Avenue of Service leadership, photos, and metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "directorName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "directorPhoto": { "type": "string", "maxLength": 2048 },
+        "directorFallbackPhoto": { "type": "string", "maxLength": 2048 },
+        "directorRole": { "type": "string", "maxLength": 140 },
+        "chairName": { "type": "string", "maxLength": 140 },
+        "chairPhoto": { "type": "string", "maxLength": 2048 },
+        "chairFallbackPhoto": { "type": "string", "maxLength": 2048 },
+        "chairRole": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "statNumber": { "type": "string", "maxLength": 32 },
+        "statLabel": { "type": "string", "maxLength": 120 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "tagline", "directorName", "directorRole", "description", "sortOrder", "updatedAt"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Editable club gallery photograph record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Community", "Installation", "Fellowship & Sports", "Workshops"] },
+        "date": { "type": "string", "maxLength": 64 },
+        "year": { "type": "string", "maxLength": 32 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "photographer": { "type": "string", "maxLength": 140 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "location": { "type": "string", "maxLength": 180 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "imageUrl", "sortOrder", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/upcomingEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/UpcomingEvent" },
+      "description": "Public upcoming events & countdown timers synced live to all visitors."
+    },
+    "/clubMeta/{docId}": {
+      "schema": { "$ref": "#/entities/ClubMeta" },
+      "description": "Database sync timestamp metadata watched by all clients."
+    },
+    "/clubEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/ClubEvent" },
+      "description": "Synced portfolio events from the official club sheet."
+    },
+    "/clubMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/ClubMember" },
+      "description": "Synced public board member profiles from the official club sheet."
+    },
+    "/clubScrapbooks/{scrapbookId}": {
+      "schema": { "$ref": "#/entities/ClubScrapbook" },
+      "description": "Synced annual club scrapbooks from the official club sheet."
+    },
+    "/joinApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/JoinApplication" },
+      "description": "PII-protected membership applications; create-only for applicants, admin-only read/manage."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminCoordinator" },
+      "description": "Delegated Rotaract coordinator allowlist managed by the primary club admin."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Editable site copy, photo URLs, FAQs, and hidden item IDs."
+    },
+    "/siteAvenues/{avenueId}": {
+      "schema": { "$ref": "#/entities/SiteAvenue" },
+      "description": "Editable Avenues of Service leadership, photos, and metadata."
+    },
+    "/galleryPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Editable club gallery photographs."
+    }
+  }
+}

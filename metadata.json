@@ -1,0 +1,8 @@
+{
+  "name": "Remix Rotaract Club update 1",
+  "description": "Official student-led Rotaract Club portal featuring authentic event schedules, community service avenues, executive board, memory gallery, and membership registration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

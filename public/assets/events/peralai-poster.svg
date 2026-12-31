@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1130" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#041a2f"/>
+      <stop offset="40%" stop-color="#021c29"/>
+      <stop offset="100%" stop-color="#010e17"/>
+    </linearGradient>
+
+    <!-- Gold Foil Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#fcedb5"/>
+      <stop offset="30%" stop-color="#d4af37"/>
+      <stop offset="55%" stop-color="#aa7c11"/>
+      <stop offset="80%" stop-color="#f3e098"/>
+      <stop offset="100%" stop-color="#b8860b"/>
+    </linearGradient>
+
+    <!-- Gold Text Gradient -->
+    <linearGradient id="goldText" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d0"/>
+      <stop offset="50%" stop-color="#dfb747"/>
+      <stop offset="100%" stop-color="#9a7114"/>
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="1130" fill="url(#bgGrad)"/>
+
+  <!-- Ornate Outer Border -->
+  <rect x="25" y="25" width="750" height="1080" fill="none" stroke="url(#goldGrad)" stroke-width="2" opacity="0.85"/>
+  <rect x="35" y="35" width="730" height="1060" fill="none" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="6,4" opacity="0.6"/>
+
+  <!-- Ornate Corner Filigree Elements -->
+  <!-- Top Left -->
+  <g transform="translate(30, 30)" stroke="url(#goldGrad)" fill="none" stroke-width="2">
+    <path d="M 0 50 Q 20 20 50 0 M 10 70 Q 35 35 70 10 M 0 30 Q 30 30 30 0"/>
+    <circle cx="15" cy="15" r="4" fill="url(#goldGrad)"/>
+    <circle cx="45" cy="12" r="2.5" fill="url(#goldGrad)"/>
+    <circle cx="12" cy="45" r="2.5" fill="url(#goldGrad)"/>
+  </g>
+  <!-- Top Right -->
+  <g transform="translate(770, 30) scale(-1, 1)" stroke="url(#goldGrad)" fill="none" stroke-width="2">
+    <path d="M 0 50 Q 20 20 50 0 M 10 70 Q 35 35 70 10 M 0 30 Q 30 30 30 0"/>
+    <circle cx="15" cy="15" r="4" fill="url(#goldGrad)"/>
+    <circle cx="45" cy="12" r="2.5" fill="url(#goldGrad)"/>
+    <circle cx="12" cy="45" r="2.5" fill="url(#goldGrad)"/>
+  </g>
+  <!-- Bottom Left -->
+  <g transform="translate(30, 1100) scale(1, -1)" stroke="url(#goldGrad)" fill="none" stroke-width="2">
+    <path d="M 0 50 Q 20 20 50 0 M 10 70 Q 35 35 70 10 M 0 30 Q 30 30 30 0"/>
+    <circle cx="15" cy="15" r="4" fill="url(#goldGrad)"/>
+    <circle cx="45" cy="12" r="2.5" fill="url(#goldGrad)"/>
+    <circle cx="12" cy="45" r="2.5" fill="url(#goldGrad)"/>
+  </g>
+  <!-- Bottom Right -->
+  <g transform="translate(770, 1100) scale(-1, -1)" stroke="url(#goldGrad)" fill="none" stroke-width="2">
+    <path d="M 0 50 Q 20 20 50 0 M 10 70 Q 35 35 70 10 M 0 30 Q 30 30 30 0"/>
+    <circle cx="15" cy="15" r="4" fill="url(#goldGrad)"/>
+    <circle cx="45" cy="12" r="2.5" fill="url(#goldGrad)"/>
+    <circle cx="12" cy="45" r="2.5" fill="url(#goldGrad)"/>
+  </g>
+
+  <!-- Header Logos & District Line -->
+  <g text-anchor="middle" font-family="'Segoe UI', Roboto, Helvetica, sans-serif">
+    <!-- Top logos row text representation -->
+    <text x="400" y="80" fill="#e2e8f0" font-size="12" font-weight="700" letter-spacing="3">
+      ROTARY • CREATE LASTING IMPACT • ROTARACT DISTRICT 3206 • FLY BEYOND LIMITS
+    </text>
+
+    <!-- Main Club Heading -->
+    <text x="400" y="125" fill="#ffffff" font-size="20" font-weight="900" letter-spacing="2">
+      ROTARACT CLUB OF SNS COLLEGE OF TECHNOLOGY
+    </text>
+    
+    <text x="400" y="152" fill="url(#goldGrad)" font-size="13" font-weight="800" letter-spacing="1.5">
+      PARENTED BY : ROTARY CLUB OF COIMBATORE GREENCITY
+    </text>
+
+    <text x="400" y="176" fill="#cbd5e1" font-size="11" font-weight="600" letter-spacing="1">
+      CLUB ID : 8825947 | GROUP IV | ROTARY INTERNATIONAL DISTRICT - 3206
+    </text>
+
+    <!-- Tamil Greeting -->
+    <text x="400" y="245" fill="url(#goldText)" font-size="26" font-weight="700" letter-spacing="1">
+      அனைவரையும் அன்புடன் வரவேற்கிறோம்
+    </text>
+  </g>
+
+  <!-- Big Decorative Tamil Title: பேரலை (Peralai) -->
+  <g text-anchor="middle">
+    <!-- Drop Shadow / Glow -->
+    <text x="400" y="375" fill="#000000" font-size="105" font-weight="900" font-family="'Mukta Malar', 'Latha', 'Tamil Sangam MN', 'Segoe UI', serif" opacity="0.6">
+      பேரலை
+    </text>
+    <text x="400" y="370" fill="url(#goldGrad)" font-size="105" font-weight="900" font-family="'Mukta Malar', 'Latha', 'Tamil Sangam MN', 'Segoe UI', serif" filter="url(#goldGlow)">
+      பேரலை
+    </text>
+  </g>
+
+  <!-- Center Filigree Divider -->
+  <g transform="translate(400, 420)" stroke="url(#goldGrad)" fill="none" stroke-width="1.5">
+    <path d="M -180 0 Q -120 -15 -60 0 T 0 0 T 60 0 T 180 0"/>
+    <circle cx="0" cy="0" r="5" fill="url(#goldGrad)"/>
+    <circle cx="-60" cy="0" r="3" fill="url(#goldGrad)"/>
+    <circle cx="60" cy="0" r="3" fill="url(#goldGrad)"/>
+  </g>
+
+  <!-- Presentation line -->
+  <g text-anchor="middle" font-family="'Segoe UI', Roboto, sans-serif">
+    <text x="400" y="465" fill="#ffffff" font-size="20" font-weight="600" letter-spacing="0.5">
+      Rotaract Club of SNS College of Technology
+    </text>
+    <text x="400" y="500" fill="#ffffff" font-size="21" font-weight="700" letter-spacing="0.5">
+      Presents the 4<tspan font-size="14" dy="-6">th</tspan><tspan font-size="21" dy="6"> Installation Ceremony of</tspan>
+    </text>
+  </g>
+
+  <!-- Filigree Under Presentation -->
+  <g transform="translate(400, 525)" stroke="url(#goldGrad)" fill="none" stroke-width="1.5">
+    <path d="M -120 0 Q -60 -10 0 0 Q 60 -10 120 0"/>
+    <circle cx="0" cy="0" r="4" fill="url(#goldGrad)"/>
+  </g>
+
+  <!-- President Name -->
+  <g text-anchor="middle" font-family="'Georgia', serif">
+    <text x="400" y="585" fill="url(#goldText)" font-size="40" font-weight="900" letter-spacing="1">
+      Rtr. Smiyla Christy
+    </text>
+    <text x="400" y="622" fill="#ffffff" font-size="20" font-weight="600" font-family="'Segoe UI', sans-serif">
+      As a President
+    </text>
+    <text x="400" y="650" fill="url(#goldGrad)" font-size="22" font-weight="800" font-family="'Segoe UI', sans-serif" letter-spacing="1">
+      2026-2027
+    </text>
+  </g>
+
+  <!-- Center Mandala Filigree -->
+  <g transform="translate(400, 680)" stroke="url(#goldGrad)" fill="none" stroke-width="1.5">
+    <path d="M -80 0 C -40 -20 -20 20 0 0 C 20 -20 40 20 80 0"/>
+    <circle cx="0" cy="0" r="4" fill="url(#goldGrad)"/>
+  </g>
+
+  <!-- 3-Column Meta: Venue (Left), Date (Center), Timing (Right) -->
+  <g font-family="'Segoe UI', Roboto, sans-serif">
+    <!-- Left: Venue -->
+    <g transform="translate(160, 625)" text-anchor="middle">
+      <text x="0" y="0" fill="url(#goldGrad)" font-size="20" font-weight="700">Venue</text>
+      <text x="0" y="30" fill="#ffffff" font-size="16" font-weight="700">C-Block</text>
+      <text x="0" y="52" fill="#e2e8f0" font-size="15" font-weight="500">Seminar Hall</text>
+      <text x="0" y="74" fill="#cbd5e1" font-size="13" font-weight="500">SNS College of Technology</text>
+    </g>
+
+    <!-- Right: Timing -->
+    <g transform="translate(640, 625)" text-anchor="middle">
+      <text x="0" y="0" fill="url(#goldGrad)" font-size="20" font-weight="700">Timing</text>
+      <text x="0" y="30" fill="#ffffff" font-size="18" font-weight="800">10:30 AM</text>
+      <text x="0" y="52" fill="url(#goldGrad)" font-size="14" font-weight="700">TO</text>
+      <text x="0" y="74" fill="#ffffff" font-size="18" font-weight="800">12:00 PM</text>
+    </g>
+  </g>
+
+  <!-- Date Ribbon -->
+  <g transform="translate(400, 740)" text-anchor="middle" font-family="'Segoe UI', sans-serif">
+    <line x1="-220" y1="0" x2="-140" y2="0" stroke="url(#goldGrad)" stroke-width="2"/>
+    <text x="0" y="8" fill="#ffffff" font-size="26" font-weight="900" letter-spacing="4">
+      27- AUGUST -2026
+    </text>
+    <line x1="140" y1="0" x2="220" y2="0" stroke="url(#goldGrad)" stroke-width="2"/>
+  </g>
+
+  <!-- Dignitaries Grid Divider -->
+  <line x1="400" y1="785" x2="400" y2="920" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.6"/>
+
+  <!-- Dignitaries / Guests -->
+  <g font-family="'Segoe UI', Roboto, sans-serif">
+    <!-- Chief Guest (Left) -->
+    <g transform="translate(230, 805)" text-anchor="middle">
+      <text x="0" y="0" fill="url(#goldGrad)" font-size="17" font-weight="700">Chief Guest</text>
+      <text x="0" y="38" fill="url(#goldText)" font-size="24" font-weight="900" font-family="'Georgia', serif">Harish Ravichandran</text>
+      <text x="0" y="66" fill="#ffffff" font-size="14" font-weight="600">Founder &amp; CEO of</text>
+      <text x="0" y="86" fill="#e2e8f0" font-size="14" font-weight="500">Mindful AI &amp; Mindful EDU</text>
+    </g>
+
+    <!-- Guest of Honour (Right) -->
+    <g transform="translate(570, 805)" text-anchor="middle">
+      <text x="0" y="0" fill="url(#goldGrad)" font-size="17" font-weight="700">Guest of Honour</text>
+      <text x="0" y="38" fill="url(#goldText)" font-size="24" font-weight="900" font-family="'Georgia', serif">Rtn. Ashok Kumar</text>
+      <text x="0" y="66" fill="#ffffff" font-size="14" font-weight="600">President</text>
+      <text x="0" y="86" fill="#e2e8f0" font-size="14" font-weight="500">Rotary Club of Coimbatore Greencity</text>
+    </g>
+  </g>
+
+  <!-- Footer Presidents -->
+  <g font-family="'Segoe UI', sans-serif" font-size="13" font-weight="700">
+    <text x="80" y="990" fill="#ffffff">
+      Rtr. Dharani Shree <tspan fill="url(#goldGrad)" font-weight="600">Outgoing President</tspan>
+    </text>
+
+    <text x="720" y="990" fill="#ffffff" text-anchor="end">
+      Rtr. Smiyla Christy <tspan fill="url(#goldGrad)" font-weight="600">Incoming President</tspan>
+    </text>
+  </g>
+
+</svg>

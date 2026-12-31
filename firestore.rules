@@ -1,0 +1,581 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Pillar 0: Global Safety Net (Default Deny)
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Pillar 3: Reusable Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'rtr.maneesh@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUrlOrPath(val) {
+      return val is string && val.size() <= 2048;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptionalNumber(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isValidOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isValidOptionalTags(data) {
+      return !('tags' in data) || (
+        data.tags is list &&
+        data.tags.size() <= 10 &&
+        (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 80))
+      );
+    }
+
+    function isValidAvenue(val) {
+      return val in [
+        'Community Service',
+        'Club Service',
+        'Professional Service',
+        'Professional Development',
+        'International Service',
+        'DPP',
+        'Public Relations',
+        'Editorial'
+      ];
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Pillar 2: Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidUpcomingEvent(data) {
+      return data.keys().hasAll([
+        'id', 'title', 'avenue', 'date', 'time', 'venue',
+        'isUpcoming', 'isFlagship', 'shortDescription', 'fullDescription',
+        'posterUrl', 'createdAt', 'updatedAt', 'createdBy'
+      ])
+      && data.keys().hasOnly([
+        'id', 'title', 'tamilTitle', 'avenue', 'date', 'time', 'targetEpochMs',
+        'venue', 'theme', 'resourcePerson', 'isUpcoming', 'isFlagship',
+        'shortDescription', 'fullDescription', 'posterUrl', 'registrationFee',
+        'tags', 'createdAt', 'updatedAt', 'createdBy'
+      ])
+      && isValidId(data.id)
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+      && isValidOptionalString(data, 'tamilTitle', 160)
+      && data.avenue is string && isValidAvenue(data.avenue)
+      && data.date is string && data.date.size() >= 3 && data.date.size() <= 64
+      && data.time is string && data.time.size() >= 2 && data.time.size() <= 64
+      && isValidOptionalNumber(data, 'targetEpochMs')
+      && data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 200
+      && isValidOptionalString(data, 'theme', 160)
+      && isValidOptionalString(data, 'resourcePerson', 160)
+      && data.isUpcoming is bool
+      && data.isFlagship is bool
+      && data.shortDescription is string && data.shortDescription.size() <= 500
+      && data.fullDescription is string && data.fullDescription.size() <= 2000
+      && isValidUrlOrPath(data.posterUrl) && data.posterUrl.size() >= 1
+      && isValidOptionalString(data, 'registrationFee', 120)
+      && isValidOptionalTags(data)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp
+      && isValidId(data.createdBy);
+    }
+
+    function isValidClubMeta(data) {
+      return data.keys().hasAll(['updatedAt', 'updatedBy'])
+      && data.keys().hasOnly([
+        'lastSyncedAt', 'lastTimerUpdatedAt', 'lastContentUpdatedAt', 'updatedAt', 'updatedBy',
+        'boardCount', 'eventCount', 'scrapbookCount', 'clubLogoUrl'
+      ])
+      && data.updatedAt is timestamp
+      && isValidId(data.updatedBy)
+      && (!('lastSyncedAt' in data) || data.lastSyncedAt is timestamp)
+      && (!('lastTimerUpdatedAt' in data) || data.lastTimerUpdatedAt is timestamp)
+      && (!('lastContentUpdatedAt' in data) || data.lastContentUpdatedAt is timestamp)
+      && isValidOptionalNumber(data, 'boardCount')
+      && isValidOptionalNumber(data, 'eventCount')
+      && isValidOptionalNumber(data, 'scrapbookCount')
+      && (!('clubLogoUrl' in data) || isValidUrlOrPath(data.clubLogoUrl));
+    }
+
+    function isValidClubEvent(data) {
+      return data.keys().hasAll([
+        'id', 'title', 'avenue', 'date', 'time', 'venue',
+        'isUpcoming', 'shortDescription', 'fullDescription', 'posterUrl', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'title', 'avenue', 'date', 'time', 'venue',
+        'isUpcoming', 'isFlagship', 'shortDescription', 'fullDescription',
+        'posterUrl', 'photoUrl', 'impactStats', 'attendeeCount', 'tags', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+      && data.avenue is string && data.avenue.size() >= 2 && data.avenue.size() <= 60
+      && data.date is string && data.date.size() <= 80
+      && data.time is string && data.time.size() <= 80
+      && data.venue is string && data.venue.size() <= 240
+      && data.isUpcoming is bool
+      && isValidOptionalBool(data, 'isFlagship')
+      && data.shortDescription is string && data.shortDescription.size() <= 600
+      && data.fullDescription is string && data.fullDescription.size() <= 2500
+      && isValidUrlOrPath(data.posterUrl)
+      && (!('photoUrl' in data) || isValidUrlOrPath(data.photoUrl))
+      && isValidOptionalString(data, 'impactStats', 300)
+      && isValidOptionalNumber(data, 'attendeeCount')
+      && isValidOptionalTags(data)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidClubMember(data) {
+      return data.keys().hasAll(['id', 'name', 'role', 'sortOrder', 'updatedAt'])
+      && data.keys().hasOnly([
+        'id', 'name', 'role', 'category', 'highlightLevel', 'photoUrl',
+        'fallbackPhotoUrl', 'driveId', 'email', 'linkedin', 'department', 'bio',
+        'sortOrder', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+      && data.role is string && data.role.size() >= 1 && data.role.size() <= 140
+      && isValidOptionalString(data, 'category', 100)
+      && (!('highlightLevel' in data) || data.highlightLevel in ['president', 'office-bearer', 'director', 'chair'])
+      && (!('photoUrl' in data) || isValidUrlOrPath(data.photoUrl))
+      && (!('fallbackPhotoUrl' in data) || isValidUrlOrPath(data.fallbackPhotoUrl))
+      && isValidOptionalString(data, 'driveId', 128)
+      && (!('email' in data) || (
+        data.email is string &&
+        data.email.size() <= 180 &&
+        (data.email.size() == 0 || data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'))
+      ))
+      && isValidOptionalString(data, 'linkedin', 512)
+      && isValidOptionalString(data, 'department', 140)
+      && isValidOptionalString(data, 'bio', 800)
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidClubScrapbook(data) {
+      return data.keys().hasAll(['id', 'year', 'title', 'description', 'coverImage', 'updatedAt'])
+      && data.keys().hasOnly([
+        'id', 'year', 'title', 'theme', 'president', 'secretary',
+        'description', 'coverImage', 'driveUrl', 'driveId', 'embedUrl',
+        'downloadUrl', 'totalProjects', 'bloodUnitsCollected', 'citationsCount', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.year is string && data.year.size() >= 4 && data.year.size() <= 32
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+      && isValidOptionalString(data, 'theme', 180)
+      && isValidOptionalString(data, 'president', 140)
+      && isValidOptionalString(data, 'secretary', 140)
+      && data.description is string && data.description.size() <= 1200
+      && isValidUrlOrPath(data.coverImage)
+      && (!('driveUrl' in data) || isValidUrlOrPath(data.driveUrl))
+      && isValidOptionalString(data, 'driveId', 128)
+      && (!('embedUrl' in data) || isValidUrlOrPath(data.embedUrl))
+      && (!('downloadUrl' in data) || isValidUrlOrPath(data.downloadUrl))
+      && isValidOptionalNumber(data, 'totalProjects')
+      && isValidOptionalNumber(data, 'bloodUnitsCollected')
+      && isValidOptionalNumber(data, 'citationsCount')
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidJoinApplication(data) {
+      return data.keys().hasAll([
+        'id', 'name', 'department', 'year', 'personalEmail',
+        'contactNo', 'status', 'timestamp', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'name', 'department', 'year', 'personalEmail',
+        'contactNo', 'status', 'timestamp', 'syncedToGoogleSheet',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && data.department is string && data.department.size() >= 2 && data.department.size() <= 140
+      && data.year in ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate (PG)']
+      && data.personalEmail is string && data.personalEmail.size() >= 5 && data.personalEmail.size() <= 180
+      && data.personalEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+      && data.contactNo is string && data.contactNo.size() >= 10 && data.contactNo.size() <= 20
+      && data.contactNo.matches('^[0-9+\\-\\s()]{10,20}$')
+      && data.status in ['pending', 'reviewed', 'contacted']
+      && data.timestamp is string && data.timestamp.size() <= 64
+      && isValidOptionalBool(data, 'syncedToGoogleSheet')
+      && data.createdAt is timestamp
+      && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['docId', 'payloadJson', 'updatedAt', 'updatedBy'])
+      && data.keys().hasOnly(['docId', 'payloadJson', 'updatedAt', 'updatedBy'])
+      && data.docId in ['clubInfo', 'hero', 'about', 'help', 'footer', 'hidden']
+      && data.payloadJson is string && data.payloadJson.size() >= 2 && data.payloadJson.size() <= 30000
+      && data.updatedAt is timestamp
+      && isValidId(data.updatedBy);
+    }
+
+    function isValidSiteAvenue(data) {
+      return data.keys().hasAll(['id', 'title', 'tagline', 'directorName', 'directorRole', 'description', 'sortOrder', 'updatedAt'])
+      && data.keys().hasOnly([
+        'id', 'title', 'tagline', 'directorName', 'directorPhoto', 'directorFallbackPhoto',
+        'directorRole', 'chairName', 'chairPhoto', 'chairFallbackPhoto', 'chairRole',
+        'description', 'statNumber', 'statLabel', 'sortOrder', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.tagline is string && data.tagline.size() <= 240
+      && data.directorName is string && data.directorName.size() >= 1 && data.directorName.size() <= 140
+      && (!('directorPhoto' in data) || isValidUrlOrPath(data.directorPhoto))
+      && (!('directorFallbackPhoto' in data) || isValidUrlOrPath(data.directorFallbackPhoto))
+      && data.directorRole is string && data.directorRole.size() <= 140
+      && isValidOptionalString(data, 'chairName', 140)
+      && (!('chairPhoto' in data) || isValidUrlOrPath(data.chairPhoto))
+      && (!('chairFallbackPhoto' in data) || isValidUrlOrPath(data.chairFallbackPhoto))
+      && isValidOptionalString(data, 'chairRole', 140)
+      && data.description is string && data.description.size() <= 1200
+      && isValidOptionalString(data, 'statNumber', 32)
+      && isValidOptionalString(data, 'statLabel', 120)
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'imageUrl', 'sortOrder', 'updatedAt'])
+      && data.keys().hasOnly([
+        'id', 'title', 'category', 'date', 'year', 'caption',
+        'photographer', 'imageUrl', 'location', 'sortOrder', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+      && data.category in ['Community', 'Installation', 'Fellowship & Sports', 'Workshops']
+      && isValidOptionalString(data, 'date', 64)
+      && isValidOptionalString(data, 'year', 32)
+      && isValidOptionalString(data, 'caption', 400)
+      && isValidOptionalString(data, 'photographer', 140)
+      && isValidUrlOrPath(data.imageUrl) && data.imageUrl.size() >= 1
+      && isValidOptionalString(data, 'location', 180)
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminCoordinator(data) {
+      return data.keys().hasAll(['uid', 'role', 'addedBy', 'addedAt'])
+      && data.keys().hasOnly(['uid', 'email', 'role', 'addedBy', 'addedAt'])
+      && isValidId(data.uid)
+      && (!('email' in data) || (
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 180 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+      ))
+      && data.role in ['coordinator', 'admin']
+      && isValidId(data.addedBy)
+      && data.addedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Public Synced Upcoming Events & Live Countdown Timers
+    // -------------------------------------------------------------------------
+    match /upcomingEvents/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if isAdmin() || resource.data.isUpcoming == true;
+
+      allow create: if isAdmin()
+        && isValidId(eventId)
+        && isValidUpcomingEvent(incoming())
+        && incoming().id == eventId
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidUpcomingEvent(incoming())
+        && isAdmin()
+        && isValidId(eventId)
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'tamilTitle', 'avenue', 'date', 'time', 'targetEpochMs',
+          'venue', 'theme', 'resourcePerson', 'isUpcoming', 'isFlagship',
+          'shortDescription', 'fullDescription', 'posterUrl', 'registrationFee',
+          'tags', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Public Club Sync Metadata (single lightweight doc watched by all)
+    // -------------------------------------------------------------------------
+    match /clubMeta/{docId} {
+      allow get: if docId == 'status';
+      allow list: if false;
+
+      allow create: if isAdmin()
+        && docId == 'status'
+        && isValidClubMeta(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidClubMeta(incoming())
+        && isAdmin()
+        && docId == 'status'
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'lastSyncedAt', 'lastTimerUpdatedAt', 'lastContentUpdatedAt', 'updatedAt', 'updatedBy',
+          'boardCount', 'eventCount', 'scrapbookCount', 'clubLogoUrl'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Public Synced Club Events (from official Google Sheet)
+    // -------------------------------------------------------------------------
+    match /clubEvents/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if resource.data.isUpcoming in [true, false];
+
+      allow create: if isAdmin()
+        && isValidId(eventId)
+        && isValidClubEvent(incoming())
+        && incoming().id == eventId
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidClubEvent(incoming())
+        && isAdmin()
+        && isValidId(eventId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'avenue', 'date', 'time', 'venue',
+          'isUpcoming', 'isFlagship', 'shortDescription', 'fullDescription',
+          'posterUrl', 'photoUrl', 'impactStats', 'attendeeCount', 'tags', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Public Synced Club Members (no private phone/email PII)
+    // -------------------------------------------------------------------------
+    match /clubMembers/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if resource.data.sortOrder >= 0;
+
+      allow create: if isAdmin()
+        && isValidId(memberId)
+        && isValidClubMember(incoming())
+        && incoming().id == memberId
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidClubMember(incoming())
+        && isAdmin()
+        && isValidId(memberId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'category', 'highlightLevel', 'photoUrl',
+          'fallbackPhotoUrl', 'driveId', 'email', 'linkedin', 'department', 'bio',
+          'sortOrder', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Public Synced Club Scrapbooks
+    // -------------------------------------------------------------------------
+    match /clubScrapbooks/{scrapbookId} {
+      allow get: if isValidId(scrapbookId);
+      allow list: if resource.data.year >= '2000';
+
+      allow create: if isAdmin()
+        && isValidId(scrapbookId)
+        && isValidClubScrapbook(incoming())
+        && incoming().id == scrapbookId
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidClubScrapbook(incoming())
+        && isAdmin()
+        && isValidId(scrapbookId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'year', 'title', 'theme', 'president', 'secretary',
+          'description', 'coverImage', 'driveUrl', 'driveId', 'embedUrl',
+          'downloadUrl', 'totalProjects', 'bloodUnitsCollected', 'citationsCount', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(scrapbookId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. PII-Protected Membership Join Applications
+    //    - Create: open to prospective students with strict schema & pending status
+    //    - Read/List/Update/Delete: strictly verified admins only
+    // -------------------------------------------------------------------------
+    match /joinApplications/{applicationId} {
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(applicationId)
+        && isValidJoinApplication(incoming())
+        && incoming().id == applicationId
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidJoinApplication(incoming())
+        && isAdmin()
+        && isValidId(applicationId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'syncedToGoogleSheet', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Delegated Rotaract Coordinator Allowlist (managed by primary admin)
+    // -------------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isPrimaryAdmin());
+      allow list: if isPrimaryAdmin();
+
+      allow create: if isPrimaryAdmin()
+        && isValidId(uid)
+        && isValidAdminCoordinator(incoming())
+        && incoming().uid == uid
+        && incoming().addedBy == request.auth.uid
+        && incoming().addedAt == request.time;
+
+      allow update: if isValidAdminCoordinator(incoming())
+        && isPrimaryAdmin()
+        && isValidId(uid)
+        && incoming().uid == existing().uid
+        && incoming().addedBy == existing().addedBy
+        && incoming().addedAt == existing().addedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+
+      allow delete: if isPrimaryAdmin() && isValidId(uid);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Editable Site Content Overrides & Hidden/Deleted Item IDs
+    // -------------------------------------------------------------------------
+    match /siteContent/{docId} {
+      allow get: if docId in ['clubInfo', 'hero', 'about', 'help', 'footer', 'hidden'];
+      allow list: if false;
+
+      allow create: if isAdmin()
+        && docId in ['clubInfo', 'hero', 'about', 'help', 'footer', 'hidden']
+        && isValidSiteContent(incoming())
+        && incoming().docId == docId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidSiteContent(incoming())
+        && isAdmin()
+        && docId in ['clubInfo', 'hero', 'about', 'help', 'footer', 'hidden']
+        && incoming().docId == existing().docId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['payloadJson', 'updatedAt', 'updatedBy']);
+
+      allow delete: if isAdmin() && docId in ['clubInfo', 'hero', 'about', 'help', 'footer', 'hidden'];
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Editable Avenues of Service
+    // -------------------------------------------------------------------------
+    match /siteAvenues/{avenueId} {
+      allow get: if isValidId(avenueId);
+      allow list: if resource.data.sortOrder >= 0;
+
+      allow create: if isAdmin()
+        && isValidId(avenueId)
+        && isValidSiteAvenue(incoming())
+        && incoming().id == avenueId
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidSiteAvenue(incoming())
+        && isAdmin()
+        && isValidId(avenueId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'tagline', 'directorName', 'directorPhoto', 'directorFallbackPhoto',
+          'directorRole', 'chairName', 'chairPhoto', 'chairFallbackPhoto', 'chairRole',
+          'description', 'statNumber', 'statLabel', 'sortOrder', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(avenueId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. Editable Gallery Photos
+    // -------------------------------------------------------------------------
+    match /galleryPhotos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if resource.data.sortOrder >= 0;
+
+      allow create: if isAdmin()
+        && isValidId(photoId)
+        && isValidGalleryPhoto(incoming())
+        && incoming().id == photoId
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidGalleryPhoto(incoming())
+        && isAdmin()
+        && isValidId(photoId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'date', 'year', 'caption',
+          'photographer', 'imageUrl', 'location', 'sortOrder', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(photoId);
+    }
+  }
+}
